@@ -75,6 +75,14 @@
     @keyframes marquee{to{transform:translateX(-50%)}}
     @media(max-width:760px){header{height:68px;padding:0 6vw}nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--ivory);padding:24px;flex-direction:column;gap:20px;border-bottom:1px solid #d9cfc1}.menu{display:block}.hero{grid-template-columns:1fr}.hero-copy{padding:75px 9vw 55px;min-height:480px}.hero-art{min-height:420px}.scroll-note{display:none}.tiles{grid-template-columns:1fr;gap:35px}.tile-art{height:360px}section{padding:78px 8vw}.story{grid-template-columns:1fr;gap:42px}.story-art{height:390px}.quote{padding:75px 8vw}footer{flex-direction:column;text-align:center}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+    .item img,.ph{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:linear-gradient(105deg,var(--c),#ead0ad 55%,var(--c))}
+    .item h3{font-size:20px;margin:14px 0 4px}.item p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+    .btn{background:var(--wine);color:#fff;border:0;padding:12px 18px;cursor:pointer}
+    dialog{width:min(440px,92vw);border:0;padding:24px;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#0008}
+    dialog input,dialog textarea{width:100%;font:inherit;padding:10px;margin:0 0 10px;border:1px solid #d9cfc1}
+    .row{display:flex;justify-content:space-between;gap:10px;margin:10px 0;align-items:center}
+    details{max-width:620px;margin:0 auto;border-bottom:1px solid #d9cfc1;padding:14px 0;font-size:13px;line-height:1.8}
   </style>
 </head>
 <body>
@@ -82,6 +90,7 @@
   <header>
     <a class="brand" href="#">KASHIRA<small>ATELIER</small></a>
     <nav id="nav"><a href="#collection">The edit</a><a href="#story">Our philosophy</a><a href="#contact">Enquiries</a></nav>
+    <button class="btn" id="open">Bag (<span id="count">0</span>)</button>
     <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
   </header>
   <main>
@@ -99,13 +108,8 @@
     </section>
     <div class="marquee"><div> KASHIRA ATELIER ✦ ELEGANCE IN EVERY DRAPE ✦ THE ART OF INDIAN ELEGANCE ✦ KASHIRA ATELIER ✦ ELEGANCE IN EVERY DRAPE ✦ THE ART OF INDIAN ELEGANCE ✦ </div></div>
     <section class="collection" id="collection">
-      <div class="section-head reveal"><div class="eyebrow">A considered collection</div><h2>The saree, reimagined.</h2><p>A first look at the moods that inspire our edit. Product listings will be added after supplier quality, pricing and availability are verified.</p></div>
-      <div class="tiles">
-        <article class="tile reveal"><div class="tile-art"></div><div class="tile-info"><h3>The Heirloom</h3><span>Classic elegance</span></div></article>
-        <article class="tile reveal"><div class="tile-art"></div><div class="tile-info"><h3>The Soft Edit</h3><span>Everyday grace</span></div></article>
-        <article class="tile reveal"><div class="tile-art"></div><div class="tile-info"><h3>The Modern Muse</h3><span>Contemporary drape</span></div></article>
-      </div>
-      <p class="note">Editorial concept artwork only · No products are currently available for purchase.</p>
+      <div class="section-head reveal"><div class="eyebrow">A considered collection</div><h2>The saree, reimagined.</h2><p>A first look at the moods that inspire our edit. Choose your saree and send the order to us on WhatsApp.</p></div>
+      <div class="grid" id="grid"></div>
     </section>
     <section id="story">
       <div class="story">
@@ -114,18 +118,68 @@
       </div>
     </section>
     <section class="quote"><p>“Elegance is not about being noticed. It is about being remembered.”</p><small>Kashira Atelier · The art of Indian elegance</small></section>
+    <section id="policies"><div class="section-head"><h2>Before you order</h2></div>
+      <details><summary>Shipping</summary>Add your supplier's dispatch and delivery days, and charges.</details>
+      <details><summary>Returns and refunds</summary>Add your return window, conditions and refund timeline.</details>
+      <details><summary>Privacy</summary>Your name, phone and address are used only to process your order. They are sent to us through WhatsApp.</details>
+    </section>
     <section class="contact" id="contact">
       <div class="eyebrow">The beginning of something beautiful</div>
       <h2>Find your kind<br>of elegance.</h2>
-      <p>Our first collection is being curated. Follow along as we prepare the launch.</p>
-      <a class="cta" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram <span>↗</span></a>
+      <p>Follow us for new sarees.</p>
+      <a class="cta" id="insta" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram <span>↗</span></a>
     </section>
   </main>
-  <footer><a class="brand" href="#">KASHIRA<small>ATELIER</small></a><span>Elegance in Every Drape</span><span>© <span id="year"></span> KASHIRA ATELIER · PRE-LAUNCH PREVIEW</span></footer>
+  <footer><a class="brand" href="#">KASHIRA<small>ATELIER</small></a><span>Elegance in Every Drape</span><span>© <span id="year"></span> KASHIRA ATELIER</span></footer>
+  <dialog id="bag">
+    <h2>Your bag</h2><div id="lines"></div>
+    <form id="order">
+      <input name="n" placeholder="Name" required>
+      <input name="p" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+      <textarea name="a" placeholder="Full address with PIN code" required></textarea>
+      <button class="btn">Send order on WhatsApp</button>
+    </form>
+    <p id="msg" role="status"></p>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
   <script>
+    // ===== MEE DETAILS IKKADA MARCHANDI =====
+    const WHATSAPP='';  // 91 + number, e.g. 91XXXXXXXXXX
+    const INSTAGRAM='https://www.instagram.com/';
+    const PRODUCTS=[ // sample data: replace name, price, img (e.g. 'images/s1.jpg')
+      {id:1,name:'The Heirloom',type:'Classic elegance',price:1999,img:'',c:'#70283d'},
+      {id:2,name:'The Soft Edit',type:'Everyday grace',price:1299,img:'',c:'#a78c6b'},
+      {id:3,name:'The Modern Muse',type:'Contemporary drape',price:1599,img:'',c:'#43545c'}
+    ];
+    const $=id=>document.getElementById(id), rs=n=>'₹'+n.toLocaleString('en-IN');
+    let cart={}; try{cart=JSON.parse(localStorage.getItem('bag'))||{}}catch(e){}
+    $('insta').href=INSTAGRAM;
+    $('grid').innerHTML=PRODUCTS.map(p=>`<article class="item">${p.img?`<img src="${p.img}" alt="${p.name}">`:`<div class="ph" style="--c:${p.c}"></div>`}<h3>${p.name}</h3><p>${p.type} · ${rs(p.price)}</p><button class="btn" data-add="${p.id}">Add to bag</button></article>`).join('');
+    const items=()=>PRODUCTS.filter(p=>cart[p.id]>0);
+    const total=()=>items().reduce((t,p)=>t+p.price*cart[p.id],0);
+    function draw(){
+      $('count').textContent=items().reduce((t,p)=>t+cart[p.id],0);
+      $('lines').innerHTML=items().map(p=>`<div class="row"><span>${p.name} × ${cart[p.id]}</span><span>${rs(p.price*cart[p.id])} <button class="btn" data-remove="${p.id}" aria-label="Remove one">−</button></span></div>`).join('')+(total()?`<div class="row"><b>Total</b><b>${rs(total())}</b></div>`:'<p>Your bag is empty.</p>');
+      $('order').hidden=!total();
+      try{localStorage.setItem('bag',JSON.stringify(cart))}catch(e){}
+    }
+    document.addEventListener('click',e=>{
+      const a=e.target.dataset.add, r=e.target.dataset.remove;
+      if(a){cart[a]=(cart[a]||0)+1;draw()}
+      if(r){cart[r]--;draw()}
+    });
+    $('open').onclick=()=>{$('msg').textContent='';$('bag').showModal()};
+    $('order').onsubmit=e=>{
+      e.preventDefault();
+      if(!WHATSAPP){$('msg').textContent='Ordering is not open yet.';return}
+      const f=new FormData(e.target);
+      const text=['New order',...items().map(p=>`${p.name} x ${cart[p.id]} = ${rs(p.price*cart[p.id])}`),'Total: '+rs(total()),f.get('n'),f.get('p'),f.get('a')].join('\n');
+      window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(text),'_blank');
+    };
+    draw();
     const menu=document.getElementById('menu'),nav=document.getElementById('nav');
     menu.addEventListener('click',()=>{nav.style.display=nav.style.display==='flex'?'none':'flex'});
-    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(innerWidth<=760)nav.style.display='none'}));
+    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(innerWidth<=760)nav.style.display=''}));
     document.getElementById('year').textContent=new Date().getFullYear();
     const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});
     document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
